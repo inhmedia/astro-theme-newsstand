@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://newsstand.pixelraider.com/sitemap-index.xml
+Sitemap: https://copperline.example/sitemap-index.xml

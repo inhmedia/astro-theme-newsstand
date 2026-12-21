@@ -42,7 +42,7 @@ const origin = Astro.site ?? new URL(site.url);
     name: data.name,
     role: data.role,
     bio: data.bio,
-    image: absolute(portrait.src, origin),
+    image: new URL(portrait.src, origin).toString(),
     links: data.links,
   }}
 >

@@ -217,6 +217,11 @@ The build is fully static, so `dist/` runs on any static host. Set `url` in
 
 All three serve `dist/404.html` for missing pages.
 
+**A site in a subfolder:** for an address like `https://example.com/blog/`, add
+`base: '/blog'` to `astro.config.mjs`. Menus, feeds, the sitemap and the links and images
+in your Markdown follow it. Links you write as HTML tags don't, so include the folder in
+those.
+
 ## Removing the credit
 
 Set `credit: false` in `src/site.config.ts` to remove the "Theme: Newsstand by PixelRaider"

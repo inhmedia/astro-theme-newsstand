@@ -56,7 +56,7 @@ const {
 
 const origin = Astro.site ?? new URL(site.url);
 // Astro calls the 404 page /404/, an address that doesn't exist. It's built as /404.html.
-const canonicalUrl = new URL(Astro.url.pathname.replace(/^\/404\/?$/, '/404.html'), origin).toString();
+const canonicalUrl = new URL(Astro.url.pathname.replace(/\/404\/?$/, '/404.html'), origin).toString();
 
 const branded = title === site.title ? site.title : `${title} | ${site.title}`;
 const pageTitle = branded.length > 60 ? title : branded;

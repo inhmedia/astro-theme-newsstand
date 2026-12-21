@@ -86,7 +86,7 @@ export const site: SiteConfig = {
   tagline: 'Culture and technology from the Halvern Valley',
   description:
     'An independent magazine about the people, places and machines of the Halvern Valley: its music halls and repair benches, bus routes and back rooms.',
-  url: 'https://newsstand.pixelraider.com',
+  url: 'https://copperline.example',
   locale: 'en-US',
   author: { name: 'Odile Marsh', url: '/authors/odile-marsh/' },
   organization: { name: 'Copperline', logo: '/logo.png' },
