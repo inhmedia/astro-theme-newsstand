@@ -85,7 +85,7 @@ export const site: SiteConfig = {
   title: 'Copperline',
   tagline: 'Culture and technology from the Halvern Valley',
   description:
-    'An independent magazine about the people, places and machines of the Halvern Valley: its music halls and repair benches, bus routes and back rooms.',
+    'An independent magazine about the Halvern Valley, covering film, music, print, technology, streets and planning.',
   url: 'https://copperline.example',
   locale: 'en-US',
   author: { name: 'Odile Marsh', url: '/authors/odile-marsh/' },
@@ -95,25 +95,25 @@ export const site: SiteConfig = {
     {
       slug: 'culture',
       name: 'Culture',
-      description: 'Film, music, print and the rooms they happen in, from the valley’s stages to its back rooms.',
+      description: 'Film, music and print in the Halvern Valley.',
       tab: 1,
     },
     {
       slug: 'technology',
       name: 'Technology',
-      description: 'The machines the valley runs on, and the people who keep them working.',
+      description: 'Repair, networks, sensors and machinery in the Halvern Valley.',
       tab: 2,
     },
     {
       slug: 'city',
       name: 'City',
-      description: 'Streets, buildings, buses and the decisions that shape them.',
+      description: 'Streets, buildings, buses and planning decisions in the Halvern Valley.',
       tab: 3,
     },
     {
       slug: 'essays',
       name: 'Essays',
-      description: 'Longer arguments from our writers and readers.',
+      description: 'Opinion pieces from our writers and readers.',
     },
   ],
   nav: [{ label: 'About', href: '/about/' }],
@@ -123,7 +123,7 @@ export const site: SiteConfig = {
   newsletter: {
     enabled: true,
     title: 'The Copperline Letter',
-    blurb: 'A short note from the editors each Friday: what we published, what we’re reporting, and one thing worth leaving the house for.',
+    blurb: 'An email from the editors each Friday, listing what we published, what we’re reporting and one thing to go out for.',
     action: '',
     method: 'post',
     emailName: 'email',
@@ -131,7 +131,7 @@ export const site: SiteConfig = {
   },
   pageSize: 4,
   colophon:
-    'Copperline is an independent magazine published in the Halvern Valley. Headlines are set in Archivo, condensed; text in Source Serif 4. Illustrations by the Copperline Studio.',
+    'Copperline is an independent magazine published in the Halvern Valley. Headlines are set in Archivo, condensed; text in Source Serif 4. Illustrations by Copperline Studio.',
   defaultImage: {
     src: '/og-default.png',
     alt: 'Geometric cover art in signal red, ink and paper tones',

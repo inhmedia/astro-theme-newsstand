@@ -82,7 +82,7 @@ When you change `url`, also update the `Sitemap:` line in `public/robots.txt`.
 ```ts
 sections: [
   { slug: 'culture', name: 'Culture', description: 'Film, music, print…', tab: 1 },
-  { slug: 'essays', name: 'Essays', description: 'Longer arguments…' },
+  { slug: 'essays', name: 'Essays', description: 'Longer opinion pieces…' },
 ],
 ```
 
@@ -110,7 +110,7 @@ inside its section: `night-bus-that-maps-the-valley.mdx` with `section: city` is
 
 ```yaml
 ---
-title: The night bus that maps the valley's late shift   # required; title tag and H1
+title: Night bus route 9N                               # required; title tag and H1
 dek: Route 9N runs from the hospital…                   # required; the standfirst
 section: city                                           # required; a slug from site.config.ts
 authors: [calum-whitlow]                                # required; file names in src/content/authors/

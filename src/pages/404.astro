@@ -9,10 +9,10 @@ const latest = (await getArticles()).slice(0, 3);
 const by = await bylines(latest);
 ---
 
-<Base title="Page not found" description={`This page isn't in ${site.title}. It may have moved, or the link may be wrong.`} noindex canonical={false}>
+<Base title="Page not found" description={`There is no page at this address on ${site.title}. It may have moved, or the link may be wrong.`} noindex canonical={false}>
   <div class="container missing">
     <header class="missing__head">
-      <h1 class="missing__title">This page isn’t in the issue</h1>
+      <h1 class="missing__title">Page not found</h1>
       <p class="missing__dek">
         It may have moved, or the link may be mistyped. Try the <a href={href('/')}>front page</a> or one of the sections:
       </p>
