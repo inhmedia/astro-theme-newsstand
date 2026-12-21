@@ -1,0 +1,135 @@
+---
+/**
+ * Newsletter sign-up. Point `newsletter.action` in site.config.ts at your
+ * provider's form endpoint. Until then the form runs in demo mode: the
+ * browser still validates the address, but nothing is sent anywhere.
+ */
+import { site } from '../site.config';
+
+const { title, blurb, action, method, emailName, buttonLabel, note } = site.newsletter;
+/** An address copied out of embed code has &amp; where the real one has &. */
+const endpoint = action.trim().replaceAll('&amp;', '&');
+const connected = endpoint.length > 0;
+const small = connected ? note : 'Demo form: set newsletter.action in site.config.ts to connect it.';
+---
+
+<section class="letter" id="newsletter" aria-labelledby="newsletter-title">
+  <div class="letter__copy">
+    <h2 id="newsletter-title" class="letter__title">{title}</h2>
+    <p class="letter__blurb">{blurb}</p>
+  </div>
+  <form class="letter__form" action={connected ? endpoint : undefined} method={connected ? method : 'dialog'}>
+    <label class="label" for="newsletter-email">Email address</label>
+    <div class="letter__row">
+      <input
+        id="newsletter-email"
+        name={emailName}
+        type="email"
+        autocomplete="email"
+        required
+        spellcheck="false"
+        placeholder="you@example.com"
+      />
+      <button type="submit">{buttonLabel}</button>
+    </div>
+    {small && <p class="letter__note meta">{small}</p>}
+  </form>
+</section>
+
+<style>
+  .letter {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg) var(--space-md);
+    background: var(--color-paper-2);
+    border: var(--rule-hair) dashed var(--color-ink);
+  }
+
+  .letter__title {
+    font-size: clamp(var(--text-xl), 2.4vw + 1rem, var(--text-2xl));
+    text-transform: uppercase;
+  }
+
+  .letter__blurb {
+    margin-block-start: var(--space-sm);
+    max-width: 32rem;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .letter__form {
+    display: grid;
+    align-content: end;
+    gap: var(--space-2xs);
+  }
+
+  .letter__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  input {
+    flex: 1 1 14rem;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 var(--space-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: var(--rule-mid) solid var(--color-ink);
+    border-radius: var(--radius);
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+  }
+
+  input::placeholder {
+    color: var(--color-muted);
+  }
+
+  input:focus-visible {
+    outline-offset: 2px;
+  }
+
+  button {
+    flex: none;
+    min-height: 48px;
+    padding: 0 var(--space-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    border: var(--rule-mid) solid var(--color-accent);
+    border-radius: var(--radius);
+    font-family: var(--font-ui);
+    font-stretch: var(--stretch-label);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+
+  button:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  button:active {
+    transform: translateY(1px);
+  }
+
+  .letter__note {
+    margin-block-start: var(--space-3xs);
+  }
+
+  @media (min-width: 56rem) {
+    .letter {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      align-items: end;
+      padding: var(--space-xl) var(--space-lg);
+    }
+  }
+</style>

@@ -1,0 +1,122 @@
+/* Hallmark · macrostructure: Ecosystem Index · tone: editorial · anchor hue: 29 (signal red) · theme: custom (Archivo + Source Serif 4) */
+/* Hallmark · genre: editorial · nav: N6 masthead · footer: Ft4 colophon (serif) · enrichment: generated duotone/halftone stills · motion: state changes only */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 */
+
+/*
+ * Newsstand design tokens.
+ *
+ * Every colour, font, size and space in the theme comes from this file.
+ * Components never use raw colour values; change a token here and the
+ * whole site follows. `scripts/generate-art.mjs` also reads the colour
+ * tokens below to paint the demo illustrations.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Paper and ink ─────────────────────────────────────────── */
+  --color-paper: oklch(96.8% 0.011 85); /* newsprint off-white */
+  --color-paper-2: oklch(93.6% 0.014 84); /* recessed panels */
+  --color-paper-3: oklch(89% 0.016 82); /* image placeholder */
+  --color-rule: oklch(80% 0.012 75); /* hairlines, decorative only */
+  --color-muted: oklch(47% 0.012 60); /* secondary text: 6.2:1 on paper */
+  --color-ink: oklch(20% 0.012 55); /* near-black: 16.5:1 on paper */
+
+  /* ── Signal red: the one accent (5.1:1 on paper) ───────────── */
+  --color-accent: oklch(54% 0.205 29);
+  --color-on-accent: var(--color-paper);
+
+  /* ── Section tabs: three colours at most, used small ───────── */
+  --color-tab-1: oklch(80% 0.13 84); /* mustard */
+  --color-on-tab-1: var(--color-ink); /* 9.6:1 */
+  --color-tab-2: oklch(46% 0.13 258); /* cobalt */
+  --color-on-tab-2: var(--color-paper); /* 6.6:1 */
+  --color-tab-3: oklch(49% 0.085 168); /* bottle green */
+  --color-on-tab-3: var(--color-paper); /* 5.5:1 */
+
+  /* ── Roles ─────────────────────────────────────────────────── */
+  --color-focus: var(--color-accent);
+  --color-selection: oklch(87% 0.09 84);
+  --color-on-selection: var(--color-ink);
+  --mask-fade-end: linear-gradient(to right, oklch(0% 0 0) calc(100% - 2.5rem), transparent);
+
+  /* ── Type families ─────────────────────────────────────────── */
+  /* --font-archivo and --font-source-serif are defined by Astro's fonts API (astro.config.mjs). */
+  --font-display: var(--font-archivo);
+  --font-ui: var(--font-archivo);
+  --font-body: var(--font-source-serif);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; /* code only */
+
+  /* Archivo's width axis: condensed for headlines, normal for interface text */
+  --stretch-wordmark: 62%;
+  --stretch-display: 72%;
+  --stretch-label: 86%;
+  --stretch-ui: 100%;
+
+  --weight-body: 400;
+  --weight-body-strong: 650;
+  --weight-ui: 500;
+  --weight-ui-strong: 700;
+  --weight-display: 800;
+  --weight-wordmark: 900;
+
+  /* ── Type scale: major third from 16px ─────────────────────── */
+  --text-2xs: 0.75rem; /* 12px: tabs, folio */
+  --text-xs: 0.8125rem; /* 13px: captions credit */
+  --text-sm: 0.875rem; /* 14px: meta, captions */
+  --text-base: 1rem; /* 16px: interface */
+  --text-body: clamp(1.0625rem, 0.95rem + 0.45vw, 1.1875rem); /* 17–19px: article prose */
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.953rem;
+  --text-2xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 3vw + 1.25rem, 3.75rem);
+  --text-display: clamp(2.5rem, 4.5vw + 1rem, 5.25rem);
+  --text-wordmark: clamp(3rem, 15vw, 8.5rem);
+  --text-title-xl: clamp(2.5rem, 12.5vw, 8rem); /* one-word section and index titles: fits TECHNOLOGY at 320px */
+  --text-wordmark-s: clamp(2.25rem, 9vw, 4.25rem);
+
+  --leading-display: 1.02;
+  --leading-tight: 1.15;
+  --leading-ui: 1.4;
+  --leading-body: 1.62;
+
+  --tracking-display: -0.005em;
+  --tracking-label: 0.09em;
+
+  /* ── Space: 4pt scale ──────────────────────────────────────── */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* ── Layout ────────────────────────────────────────────────── */
+  --container: 82rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --gap: clamp(1rem, 2.2vw, 1.75rem);
+  --measure: 38rem;
+
+  /* ── Rules (the grid is drawn, not boxed) ──────────────────── */
+  --rule-hair: 1px;
+  --rule-mid: 2px;
+  --rule-heavy: 4px;
+  --rule-double: 6px; /* drawn as `double`: two 2px lines */
+
+  --radius: 0;
+
+  /* ── Motion: quiet, state changes only ─────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+
+  /* ── Layers ────────────────────────────────────────────────── */
+  --z-raised: 1;
+  --z-skip: 10;
+}

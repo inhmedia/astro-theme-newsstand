@@ -1,0 +1,124 @@
+---
+import StoryCard from '../components/StoryCard.astro';
+import Base from '../layouts/Base.astro';
+import { bylines, getArticles } from '../lib/content';
+import { href, paths } from '../lib/urls';
+import { site } from '../site.config';
+
+const latest = (await getArticles()).slice(0, 3);
+const by = await bylines(latest);
+---
+
+<Base title="Page not found" description={`This page isn't in ${site.title}. It may have moved, or the link may be wrong.`} noindex canonical={false}>
+  <div class="container missing">
+    <header class="missing__head">
+      <h1 class="missing__title">This page isn’t in the issue</h1>
+      <p class="missing__dek">
+        It may have moved, or the link may be mistyped. Try the <a href={href('/')}>front page</a> or one of the sections:
+      </p>
+      <ul class="missing__sections">
+        {
+          site.sections.map((section) => (
+            <li>
+              <a href={href(paths.section(section))} data-tab={section.tab ?? 0}>
+                <span class="swatch" aria-hidden="true" />
+                {section.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </header>
+
+    {
+      latest.length > 0 && (
+        <section class="missing__latest" aria-labelledby="latest-title">
+          <header class="band-head">
+            <h2 class="band-title" id="latest-title">
+              Latest stories
+            </h2>
+          </header>
+          <ul>
+            {latest.map((article) => (
+              <li>
+                <StoryCard article={article} authors={by.get(article.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .missing {
+    padding-block-start: var(--space-xl);
+  }
+
+  .missing__head {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-sm);
+    padding-block-end: var(--space-xl);
+  }
+
+  .missing__title {
+    max-width: 14em;
+    font-size: var(--text-display);
+  }
+
+  .missing__dek {
+    max-width: 36rem;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .missing__dek a {
+    text-decoration-color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .missing__sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .missing__sections a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 44px;
+    font-family: var(--font-ui);
+    font-stretch: var(--stretch-label);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .missing__sections a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+  }
+
+  .missing__latest ul {
+    display: grid;
+    gap: var(--space-lg) var(--gap);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .missing__latest ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,201 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import Base from '../../layouts/Base.astro';
+import { type Author, bylines, getArticles, getAuthors } from '../../lib/content';
+import { absolute, paths } from '../../lib/urls';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () => {
+  const authors = await getAuthors();
+  return authors.map((author) => ({ params: { author: author.id }, props: { author } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  author: Author;
+}
+
+const { author } = Astro.props;
+const { data } = author;
+const { Content } = await render(author);
+const articles = (await getArticles()).filter((article) => article.data.authors.some((ref) => ref.id === author.id));
+const by = await bylines(articles);
+const portrait = await getImage({ src: data.avatar, width: 400, height: 400, format: 'png' });
+const origin = Astro.site ?? new URL(site.url);
+---
+
+<Base
+  title={data.name}
+  description={data.bio}
+  type="profile"
+  pageType="ProfilePage"
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: 'Contributors', path: paths.authors() },
+    { name: data.name, path: paths.author(author) },
+  ]}
+  profile={{
+    id: author.id,
+    name: data.name,
+    role: data.role,
+    bio: data.bio,
+    image: absolute(portrait.src, origin),
+    links: data.links,
+  }}
+>
+  <div class="container profile">
+    <Breadcrumbs
+      crumbs={[
+        { name: site.title, path: paths.home() },
+        { name: 'Contributors', path: paths.authors() },
+      ]}
+    />
+
+    <header class="profile__head">
+      <Image class="profile__face" src={data.avatar} alt={data.avatarAlt ?? `Portrait of ${data.name}`} width={160} height={160} densities={[1, 2]} priority />
+      <div class="profile__text">
+        <h1 class="profile__name">{data.name}</h1>
+        <p class="label profile__role">{data.role}</p>
+        <p class="profile__bio">{data.bio}</p>
+      </div>
+    </header>
+
+    <div class="profile__body">
+      <div class="prose">
+        <Content />
+      </div>
+      {
+        data.links.length > 0 && (
+          <ul class="profile__links">
+            {data.links.map((link) => (
+              <li>
+                <a href={link.href} rel="me">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+
+    {
+      articles.length > 0 && (
+        <section class="profile__stories" aria-labelledby="stories-title">
+          <header class="band-head">
+            <h2 class="band-title" id="stories-title">
+              Stories by {data.name}
+            </h2>
+          </header>
+          <ul>
+            {articles.map((article) => (
+              <li>
+                <StoryCard article={article} authors={by.get(article.id)} variant="row" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .profile {
+    padding-block-start: var(--space-sm);
+  }
+
+  .profile__head {
+    display: grid;
+    gap: var(--space-md);
+    margin-block-start: var(--space-lg);
+    padding-block-end: var(--space-lg);
+    border-block-end: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .profile__face {
+    width: 120px;
+    height: 120px;
+  }
+
+  .profile__name {
+    font-size: var(--text-display);
+    text-transform: uppercase;
+  }
+
+  .profile__role {
+    margin-block-start: var(--space-xs);
+    color: var(--color-muted);
+  }
+
+  .profile__bio {
+    max-width: 36rem;
+    margin-block-start: var(--space-sm);
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .profile__body {
+    display: grid;
+    gap: var(--space-lg);
+    margin-block-start: var(--space-lg);
+  }
+
+  .profile__body .prose {
+    max-width: var(--measure);
+  }
+
+  .profile__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-ui);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-sm);
+  }
+
+  .profile__links a {
+    text-decoration-color: var(--color-accent);
+  }
+
+  .profile__stories {
+    margin-block-start: var(--space-2xl);
+  }
+
+  .profile__stories ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .profile__head {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: var(--gap);
+    }
+
+    .profile__face {
+      width: 160px;
+      height: 160px;
+    }
+
+    .profile__body {
+      grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+      gap: var(--gap);
+      align-items: start;
+    }
+
+    .profile__links {
+      flex-direction: column;
+      padding-inline-start: var(--gap);
+      border-inline-start: var(--rule-hair) solid var(--color-rule);
+    }
+  }
+</style>

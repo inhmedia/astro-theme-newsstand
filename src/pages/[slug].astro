@@ -1,0 +1,155 @@
+---
+/** Standalone pages from src/content/pages/ (About, Corrections, Contact…), served at /{file name}/. */
+import type { GetStaticPaths } from 'astro';
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import AuthorCard from '../components/AuthorCard.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Base from '../layouts/Base.astro';
+import { getAuthors } from '../lib/content';
+import { paths } from '../lib/urls';
+import { site } from '../site.config';
+
+export const getStaticPaths = (async () => {
+  const reserved = new Set([...site.sections.map((section) => section.slug), 'authors', '404', 'rss', 'llms']);
+  const pages = await getCollection('pages');
+  for (const page of pages) {
+    if (reserved.has(page.id)) {
+      throw new Error(`The page "${page.id}" would clash with a section or built-in route. Rename src/content/pages/${page.id}.md.`);
+    }
+  }
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+
+const { page } = Astro.props;
+const { data } = page;
+const { Content } = await render(page);
+const authors = data.masthead ? await getAuthors() : [];
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  body={page.body}
+  noindex={data.noindex}
+  pageType={data.about ? 'AboutPage' : 'WebPage'}
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: data.title, path: `/${page.id}/` },
+  ]}
+>
+  <div class="container page">
+    <Breadcrumbs crumbs={[{ name: site.title, path: paths.home() }]} />
+    <header class="page__head">
+      <h1 class="page__title">{data.heading ?? data.title}</h1>
+    </header>
+
+    <div class="page__body">
+      <div class="prose prose--page">
+        <Content />
+      </div>
+
+      {
+        authors.length > 0 && (
+          <section class="masthead-list" aria-labelledby="masthead-title">
+            <h2 class="masthead-list__title" id="masthead-title">
+              Masthead
+            </h2>
+            {site.issue && <p class="label masthead-list__issue">{[site.issue.volume, site.issue.number].join(' · ')}</p>}
+            <ul>
+              {authors.map((author) => (
+                <li>
+                  <AuthorCard author={author} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-block-start: var(--space-sm);
+  }
+
+  .page__head {
+    margin-block-start: var(--space-md);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .page__title {
+    max-width: 14em;
+    font-size: var(--text-display);
+    text-transform: uppercase;
+  }
+
+  .page__body {
+    display: grid;
+    gap: var(--space-2xl) var(--gap);
+    margin-block-start: var(--space-xl);
+  }
+
+  .prose--page {
+    max-width: var(--measure);
+  }
+
+  .prose--page > :global(p:first-child) {
+    font-size: var(--text-md);
+    line-height: 1.5;
+  }
+
+  .masthead-list {
+    min-width: 0;
+    padding-block-start: var(--space-sm);
+    border-block-start: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .masthead-list__title {
+    font-size: var(--text-xl);
+    text-transform: uppercase;
+  }
+
+  .masthead-list__issue {
+    margin-block-start: var(--space-3xs);
+    color: var(--color-muted);
+  }
+
+  .masthead-list ul {
+    margin: var(--space-sm) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .masthead-list li {
+    padding-block: var(--space-md);
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+
+  @media (min-width: 64rem) {
+    .page__body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      align-items: start;
+    }
+
+    .masthead-list {
+      position: relative;
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
+
+    .masthead-list::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-hair) solid var(--color-ink);
+    }
+  }
+</style>

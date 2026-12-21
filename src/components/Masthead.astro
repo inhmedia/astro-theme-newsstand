@@ -1,0 +1,237 @@
+---
+/**
+ * Newspaper-style masthead: issue line, wordmark, section nav, double rule.
+ * On small screens the section row scrolls sideways inside itself, so a
+ * magazine with many sections never wraps a nav link onto two lines.
+ */
+import { href, paths } from '../lib/urls';
+import { site } from '../site.config';
+
+interface Props {
+  /** Slug of the section the page belongs to, for the active state. */
+  current?: string;
+  /** The home page sets the wordmark as its H1 and shows the tagline. */
+  home?: boolean;
+}
+
+const { current, home = false } = Astro.props;
+const pathname = Astro.url.pathname;
+const issueLine = site.issue ? [site.issue.volume, site.issue.number, site.issue.label].filter(Boolean).join(' · ') : null;
+/** The longest word of the name, in letters. */
+const letters = Math.max(...site.title.split(' ').map((word) => [...word].length));
+const long = letters > 10;
+const wordmark = { class: long ? 'wordmark wordmark--long' : 'wordmark', style: long ? `--letters: ${letters}` : undefined };
+---
+
+<header class:list={['masthead', { 'masthead--home': home }]}>
+  <div class="container">
+    <div class="strip">
+      {issueLine ? <p class="label">{issueLine}</p> : <span />}
+      {
+        site.newsletter.enabled && (
+          <a class="label strip__link" href={href('/#newsletter')}>
+            {site.newsletter.title}
+          </a>
+        )
+      }
+    </div>
+
+    {
+      home ? (
+        <h1 {...wordmark}>{site.title}</h1>
+      ) : (
+        <p {...wordmark}>
+          <a href={href('/')}>{site.title}</a>
+        </p>
+      )
+    }
+    {home && <p class="tagline">{site.tagline}</p>}
+
+    <nav class="sections" aria-label="Sections">
+      <ul>
+        {
+          site.sections.map((section) => {
+            const path = href(paths.section(section));
+            const isPage = pathname === path;
+            const isActive = current === section.slug;
+            return (
+              <li>
+                <a href={path} data-tab={section.tab ?? 0} aria-current={isPage ? 'page' : isActive ? 'true' : undefined}>
+                  <span class="swatch" aria-hidden="true" />
+                  {section.name}
+                </a>
+              </li>
+            );
+          })
+        }
+        {
+          site.nav.map((link, index) => (
+            <li class:list={{ 'sections__extra-first': index === 0 }}>
+              <a href={href(link.href)} aria-current={pathname === href(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .masthead {
+    padding-block-start: var(--space-xs);
+  }
+
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-md);
+    padding-block-end: var(--space-2xs);
+    border-block-end: var(--rule-hair) solid var(--color-ink);
+  }
+
+  /* The issue line wraps when it's long. The sign-up link is cut short instead. */
+  .strip__link {
+    max-width: 100%;
+    overflow-x: clip;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .strip__link::after {
+    content: ' →';
+  }
+
+  .strip__link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+  }
+
+  .wordmark {
+    margin: 0;
+    padding-block: var(--space-sm) var(--space-xs);
+    font-family: var(--font-display);
+    font-stretch: var(--stretch-wordmark);
+    font-weight: var(--weight-wordmark);
+    font-size: var(--text-wordmark-s);
+    line-height: 0.86;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .masthead--home .wordmark {
+    font-size: var(--text-wordmark);
+    padding-block: var(--space-md) var(--space-2xs);
+  }
+
+  /* A name with a word over ten letters shrinks until that word fits. */
+  .wordmark--long {
+    font-size: calc(var(--text-wordmark-s) * 10 / var(--letters));
+  }
+
+  .masthead--home .wordmark--long {
+    font-size: calc(var(--text-wordmark) * 10 / var(--letters));
+  }
+
+  .wordmark a {
+    text-decoration: none;
+  }
+
+  .tagline {
+    margin-block-end: var(--space-sm);
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: var(--text-md);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-wrap: balance;
+    color: var(--color-muted);
+  }
+
+  .sections {
+    border-block-start: var(--rule-hair) solid var(--color-ink);
+    border-block-end: var(--rule-double) double var(--color-ink);
+  }
+
+  .sections ul {
+    display: flex;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: var(--mask-fade-end);
+    mask-image: var(--mask-fade-end);
+    padding-inline-end: var(--space-lg);
+  }
+
+  .sections ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sections li {
+    flex: none;
+  }
+
+  .sections__extra-first {
+    padding-inline-start: var(--space-md);
+    border-inline-start: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 44px;
+    font-family: var(--font-ui);
+    font-stretch: var(--stretch-label);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sections a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-mid);
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: 0.35em;
+  }
+
+  .sections a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-heavy);
+    text-decoration-color: var(--tab-bg, var(--color-ink));
+    text-underline-offset: 0.45em;
+  }
+
+  .sections a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (min-width: 48rem) {
+    /* Centred when the row fits; the auto margins fall back to start when it doesn't. */
+    .sections ul {
+      padding-inline-start: var(--space-lg);
+    }
+
+    .sections li:first-child {
+      margin-inline-start: auto;
+    }
+
+    .sections li:last-child {
+      margin-inline-end: auto;
+    }
+  }
+</style>

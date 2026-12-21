@@ -1,0 +1,95 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import AuthorCard from '../../components/AuthorCard.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, getAuthors } from '../../lib/content';
+import { paths } from '../../lib/urls';
+import { site } from '../../site.config';
+
+const authors = await getAuthors();
+const articles = await getArticles();
+const count = (id: string) => articles.filter((article) => article.data.authors.some((ref) => ref.id === id)).length;
+---
+
+<Base
+  title="Contributors"
+  description={`The editors, writers and reporters who make ${site.title}.`}
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: 'Contributors', path: paths.authors() },
+  ]}
+>
+  <div class="container people">
+    <Breadcrumbs crumbs={[{ name: site.title, path: paths.home() }]} />
+    <header class="people__head">
+      <h1 class="people__title">Contributors</h1>
+      <p class="people__dek">The editors, writers and reporters who make {site.title}.</p>
+    </header>
+    <ul class="people__list">
+      {
+        authors.map((author) => {
+          const stories = count(author.id);
+          return (
+            <li>
+              <AuthorCard author={author} level={2} />
+              <p class="meta people__count">
+                {stories} {stories === 1 ? 'story' : 'stories'}
+              </p>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .people {
+    padding-block-start: var(--space-sm);
+  }
+
+  .people__head {
+    margin-block-start: var(--space-md);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .people__title {
+    font-size: var(--text-title-xl);
+    line-height: 0.9;
+    text-transform: uppercase;
+    hyphens: auto;
+  }
+
+  .people__dek {
+    margin-block-start: var(--space-sm);
+    max-width: 36rem;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .people__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .people__list > li {
+    padding-block: var(--space-lg);
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .people__count {
+    margin-block-start: var(--space-sm);
+    padding-inline-start: calc(72px + var(--space-sm));
+  }
+
+  @media (min-width: 48rem) {
+    .people__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+  }
+</style>

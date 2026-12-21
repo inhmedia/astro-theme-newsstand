@@ -1,0 +1,490 @@
+/*
+ * Newsstand global styles: base elements, shared typographic roles and the
+ * prose system for articles and pages. Every value is a token from
+ * tokens.css. Component layout lives in each component's <style> block.
+ */
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block-start: var(--space-md);
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-body);
+  line-height: var(--leading-body);
+  font-kerning: normal;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+main:focus {
+  outline: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  font-style: normal;
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: var(--rule-hair);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: var(--rule-mid) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-selection);
+  color: var(--color-on-selection);
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2xs);
+  inset-inline-start: var(--space-2xs);
+  z-index: var(--z-skip);
+  padding: var(--space-2xs) var(--space-sm);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-ui-strong);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--space-sm)));
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ── Section tab colours ─────────────────────────────────────────────── */
+/* Sections without a tab colour are set in ink. */
+[data-tab] {
+  --tab-bg: var(--color-ink);
+  --tab-fg: var(--color-paper);
+}
+
+[data-tab='1'] {
+  --tab-bg: var(--color-tab-1);
+  --tab-fg: var(--color-on-tab-1);
+}
+
+[data-tab='2'] {
+  --tab-bg: var(--color-tab-2);
+  --tab-fg: var(--color-on-tab-2);
+}
+
+[data-tab='3'] {
+  --tab-bg: var(--color-tab-3);
+  --tab-fg: var(--color-on-tab-3);
+}
+
+/* ── Shared typographic roles ────────────────────────────────────────── */
+/* Small capitals in semi-condensed Archivo: folios, labels, meta. */
+.label {
+  font-family: var(--font-ui);
+  font-stretch: var(--stretch-label);
+  font-weight: var(--weight-ui-strong);
+  font-size: var(--text-2xs);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Interface text: bylines, dates, nav. */
+.meta {
+  font-family: var(--font-ui);
+  font-stretch: var(--stretch-ui);
+  font-weight: var(--weight-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "More in Culture →": a typographic link, never a button. */
+.more {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-ui-strong);
+  font-size: var(--text-sm);
+  /* On one line, unless the section's name is wider than the page. */
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.more::after {
+  content: ' →';
+}
+
+.more:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--rule-mid);
+}
+
+/* A full-width heavy rule that opens a band, magazine style. */
+.band-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block-end: var(--space-2xs);
+  border-block-end: var(--rule-heavy) solid var(--color-ink);
+}
+
+.band-head > :first-child {
+  min-width: 0;
+}
+
+.band-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-xl);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* The small colour key beside a section name. */
+.swatch {
+  flex: none;
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  background: var(--tab-bg);
+}
+
+/* ── Prose: article and page bodies ──────────────────────────────────── */
+.prose {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  hanging-punctuation: first;
+}
+
+.prose > * {
+  margin-block: 0;
+}
+
+.prose > * + * {
+  margin-block-start: 1.1em;
+}
+
+/* The pull quote's own margin is the gap; grids don't collapse margins. */
+.prose > .pullquote + * {
+  margin-block-start: 0;
+}
+
+.prose h2 {
+  font-size: var(--text-xl);
+  margin-block-start: 1.9em;
+}
+
+.prose h3 {
+  font-family: var(--font-ui);
+  font-stretch: var(--stretch-ui);
+  font-weight: var(--weight-ui-strong);
+  font-size: var(--text-md);
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
+  margin-block-start: 1.7em;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-block-start: 0.6em;
+}
+
+.prose a {
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--rule-mid);
+}
+
+.prose a:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+.prose strong {
+  font-weight: var(--weight-body-strong);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.5em;
+}
+
+.prose li + li {
+  margin-block-start: 0.45em;
+}
+
+.prose ul {
+  list-style: none;
+}
+
+.prose ul > li {
+  position: relative;
+}
+
+/* Square bullets, set like a printed list. */
+.prose ul > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1.1em;
+  inset-block-start: 0.66em;
+  width: 0.38em;
+  height: 0.38em;
+  background: var(--color-ink);
+}
+
+.prose ol > li::marker {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-ui-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose blockquote {
+  padding-inline-start: 1.25em;
+  border-inline-start: var(--rule-hair) solid var(--color-ink);
+  font-style: italic;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  font-variant-numeric: lining-nums tabular-nums;
+  border-block: var(--rule-mid) solid var(--color-ink);
+}
+
+.prose th {
+  padding: 0.8em 0.75em 0.55em 0;
+  font-stretch: var(--stretch-label);
+  font-weight: var(--weight-ui-strong);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-label);
+  text-align: start;
+  text-transform: uppercase;
+  vertical-align: bottom;
+  border-block-end: var(--rule-hair) solid var(--color-ink);
+}
+
+.prose td {
+  padding: 0.65em 0.75em 0.65em 0;
+  vertical-align: top;
+  border-block-end: var(--rule-hair) solid var(--color-rule);
+}
+
+.prose tr:last-child td {
+  border-block-end: 0;
+}
+
+.prose hr {
+  border: 0;
+  border-block-start: var(--rule-hair) solid var(--color-rule);
+  margin-block: 2em;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: var(--space-sm);
+  border-block: var(--rule-hair) solid var(--color-ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.prose :is(iframe, video) {
+  max-width: 100%;
+}
+
+/* Article extras: a drop cap to open, a red square to close. */
+/* A one-line opening still needs the three lines its drop cap takes. */
+.prose--article > p:first-of-type {
+  min-block-size: 3lh;
+}
+
+.prose--article > p:first-of-type::first-letter {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-wordmark);
+  font-style: normal;
+  color: var(--color-ink);
+  -webkit-initial-letter: 3;
+  initial-letter: 3;
+  margin-inline-end: 0.14em;
+}
+
+@supports not ((initial-letter: 3) or (-webkit-initial-letter: 3)) {
+  .prose--article > p:first-of-type::first-letter {
+    float: inline-start;
+    font-size: 4.3em;
+    line-height: 0.8;
+    margin-block-start: 0.07em;
+  }
+}
+
+.prose--article > p:last-of-type::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-inline-start: 0.4em;
+  background: var(--color-accent);
+}
+
+/* ── Content wider than its column ───────────────────────────────────── */
+
+/* A web address longer than its column breaks instead of running off the
+   page. */
+body {
+  overflow-wrap: break-word;
+}
+
+/* These are as wide as their text rather than their column, so they need the
+   break counted in their smallest width as well. */
+.card__dek,
+.cover__dek,
+.story__dek,
+.section-head__dek,
+.author__bio,
+.profile__bio,
+.people__dek,
+.pullquote {
+  overflow-wrap: anywhere;
+}
+
+/* An item in a grid is as wide as its longest line of code unless told
+   otherwise, and it takes the text beside it past the edge of the screen. */
+.cover-band > *,
+.cover > *,
+.cover__text > *,
+.rail__grid > *,
+.card__body > *,
+.story__head > *,
+.story__body > *,
+.section-head > *,
+.section-head__foot > *,
+.page__body > *,
+.people__list > *,
+.profile__head > *,
+.profile__body > *,
+.letter > *,
+.letter__form > * {
+  min-width: 0;
+}
+
+/* Markdown tables scroll in a box of their own. The font size is the table's:
+   the gap above is set in em. */
+.table-scroll {
+  overflow-x: auto;
+  font-size: var(--text-sm);
+}
+
+/* Archivo has no italic, so emphasis in display type would be a faked slant. */
+.prose :is(h2, h3, h4) em,
+.pullquote em {
+  font-style: normal;
+}
+
+/* ── Motion preferences ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

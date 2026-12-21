@@ -1,0 +1,220 @@
+---
+/**
+ * A story in a list or grid. The headline link stretches over the whole
+ * card, so there is one link per story for keyboard and screen-reader users.
+ *
+ *  lead      big image, big headline, dek
+ *  standard  image, headline, short meta
+ *  compact   text only: tab, headline, date (wire lists)
+ *  row       text beside a thumbnail (section and author pages)
+ */
+import { Image } from 'astro:assets';
+import { getSection } from '../lib/content';
+import type { Article, Author } from '../lib/content';
+import { formatDate, isoDay, joinNames } from '../lib/text';
+import { href, paths } from '../lib/urls';
+import DeptTab from './DeptTab.astro';
+
+interface Props {
+  article: Article;
+  authors?: Author[];
+  variant?: 'lead' | 'standard' | 'compact' | 'row';
+  level?: 2 | 3;
+  showTab?: boolean;
+  showDek?: boolean;
+  /** Load the image eagerly with high priority (the page's LCP image). */
+  priority?: boolean;
+}
+
+const {
+  article,
+  authors = [],
+  variant = 'standard',
+  level = 3,
+  showTab = true,
+  showDek = variant === 'lead' || variant === 'row',
+  priority = false,
+} = Astro.props;
+
+const { data } = article;
+const section = getSection(data.section);
+const Heading = `h${level}` as 'h2' | 'h3';
+const names = joinNames(authors.map((author) => author.data.name));
+
+const sizes = {
+  lead: '(min-width: 82rem) 640px, (min-width: 48rem) 50vw, 100vw',
+  standard: '(min-width: 82rem) 310px, (min-width: 48rem) 25vw, 100vw',
+  row: '(min-width: 48rem) 300px, 34vw',
+  compact: '',
+}[variant];
+const widths = {
+  lead: [480, 720, 960, 1280],
+  standard: [320, 480, 640, 960],
+  row: [240, 360, 600],
+  compact: [],
+}[variant];
+---
+
+<article class:list={['card', `card--${variant}`]}>
+  {
+    variant !== 'compact' && (
+      <div class="card__media">
+        <Image
+          src={data.heroImage}
+          alt={data.heroAlt}
+          widths={widths}
+          sizes={sizes}
+          priority={priority}
+        />
+      </div>
+    )
+  }
+  <div class="card__body">
+    {showTab && <DeptTab section={section} />}
+    <Heading class="card__title">
+      <a class="card__link" href={href(paths.article(article))}>{data.title}</a>
+    </Heading>
+    {showDek && <p class="card__dek">{data.dek}</p>}
+    <p class="card__meta meta">
+      {names && <span class="card__by">By {names}</span>}
+      <time datetime={isoDay(data.pubDate)}>{formatDate(data.pubDate, 'short')}</time>
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    min-width: 0;
+  }
+
+  .card__media {
+    background: var(--color-paper-3);
+  }
+
+  .card__media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .card__body {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-xs);
+    min-width: 0;
+  }
+
+  .card__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-display);
+  }
+
+  .card__link {
+    text-decoration: none;
+  }
+
+  /* One link, the size of the card. */
+  .card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover .card__link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+    text-underline-offset: 0.12em;
+  }
+
+  @supports selector(:has(*)) {
+    .card__link:focus-visible {
+      outline: none;
+    }
+
+    .card:has(.card__link:focus-visible) {
+      outline: var(--rule-mid) solid var(--color-focus);
+      outline-offset: 6px;
+    }
+  }
+
+  .card__dek {
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--color-ink);
+    max-width: 34rem;
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-xs);
+  }
+
+  .card__meta time {
+    white-space: nowrap;
+  }
+
+  /* Lead: the biggest headline in a rail. */
+  .card--lead .card__title {
+    font-size: var(--text-2xl);
+  }
+
+  .card--lead .card__dek {
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  /* Compact: a wire-list entry, no picture. */
+  .card--compact {
+    gap: var(--space-2xs);
+  }
+
+  .card--compact .card__title {
+    font-size: var(--text-md);
+    line-height: var(--leading-tight);
+  }
+
+  /* Row: text first, thumbnail to the side. */
+  /* Parents can tune a row card with --row-thumb, --row-title and --row-dek. */
+  .card--row {
+    grid-template-columns: minmax(0, 1fr) var(--row-thumb, minmax(0, 34%));
+    gap: var(--space-sm) var(--space-md);
+    padding-block: var(--space-md);
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .card--row .card__media {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .card--row .card__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .card--row .card__dek {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .card--row {
+      grid-template-columns: minmax(0, 1fr) var(--row-thumb, minmax(0, 18.75rem));
+    }
+
+    .card--row .card__title {
+      font-size: var(--row-title, var(--text-xl));
+    }
+
+    .card--row .card__dek {
+      display: var(--row-dek, block);
+    }
+  }
+</style>

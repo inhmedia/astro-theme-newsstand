@@ -1,0 +1,106 @@
+---
+/** Article byline: stacked monograms, linked names, published and updated dates, reading time. */
+import { Image } from 'astro:assets';
+import type { Author } from '../lib/content';
+import { formatDate, isoDay } from '../lib/text';
+import { href, paths } from '../lib/urls';
+
+interface Props {
+  authors: Author[];
+  published: Date;
+  updated?: Date;
+  minutes?: number;
+}
+
+const { authors, published, updated, minutes } = Astro.props;
+---
+
+<div class="byline">
+  <div class="byline__faces" aria-hidden="true">
+    {authors.map((author) => <Image src={author.data.avatar} alt="" width={48} height={48} densities={[1, 2]} />)}
+  </div>
+  <div class="byline__text">
+    <p class="byline__names">
+      By{' '}
+      {
+        authors.map((author, index) => (
+          <>
+            {index > 0 && (index === authors.length - 1 ? ' and ' : ', ')}
+            <a href={href(paths.author(author))}>{author.data.name}</a>
+          </>
+        ))
+      }
+    </p>
+    <p class="meta byline__dates">
+      <span>
+        Published <time datetime={isoDay(published)}>{formatDate(published)}</time>
+      </span>
+      {
+        updated && (
+          <span>
+            Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time>
+          </span>
+        )
+      }
+      {minutes && <span>{minutes} min read</span>}
+    </p>
+  </div>
+</div>
+
+<style>
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+    border-block: var(--rule-hair) solid var(--color-ink);
+  }
+
+  .byline__faces {
+    display: flex;
+    flex: none;
+  }
+
+  .byline__faces img {
+    width: 48px;
+    height: 48px;
+    outline: var(--rule-mid) solid var(--color-paper);
+  }
+
+  .byline__faces img + img {
+    margin-inline-start: -12px;
+  }
+
+  .byline__text {
+    min-width: 0;
+  }
+
+  .byline__names {
+    font-family: var(--font-ui);
+    font-stretch: var(--stretch-label);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  /* A name stays on one line unless it's wider than the page. */
+  .byline__names a {
+    display: inline-block;
+    max-width: 100%;
+    text-decoration: none;
+  }
+
+  .byline__names a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+  }
+
+  .byline__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-sm);
+    margin-block-start: var(--space-3xs);
+  }
+</style>

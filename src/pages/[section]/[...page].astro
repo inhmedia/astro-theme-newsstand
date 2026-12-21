@@ -1,0 +1,174 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Pagination from '../../components/Pagination.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import Base from '../../layouts/Base.astro';
+import { type Article, bylines, getArticles } from '../../lib/content';
+import { href, paths } from '../../lib/urls';
+import { type Section, site } from '../../site.config';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const articles = await getArticles();
+  return site.sections.flatMap((section) =>
+    paginate(
+      articles.filter((article) => article.data.section === section.slug),
+      { params: { section: section.slug }, props: { section }, pageSize: site.pageSize },
+    ),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Article>;
+  section: Section;
+}
+
+const { page, section } = Astro.props;
+const first = page.currentPage === 1;
+const [lead, ...rest] = page.data;
+const list = first ? rest : page.data;
+const by = await bylines(page.data);
+const title = first ? section.name : `${section.name}, page ${page.currentPage}`;
+---
+
+<Base
+  title={title}
+  description={first ? section.description : `${section.description} Page ${page.currentPage} of ${page.lastPage}.`}
+  pageType="CollectionPage"
+  current={section.slug}
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: section.name, path: paths.section(section) },
+  ]}
+  feeds={[{ title: `${site.title}: ${section.name}`, path: paths.sectionFeed(section) }]}
+>
+  <div class="container section-page">
+    <header class="section-head" data-tab={section.tab ?? 0}>
+      <Breadcrumbs crumbs={[{ name: site.title, path: paths.home() }]} />
+      <h1 class="section-head__title">
+        <span class="swatch" aria-hidden="true"></span>
+        {section.name}
+      </h1>
+      <div class="section-head__foot">
+        <p class="section-head__dek">{section.description}</p>
+        <p class="section-head__meta meta">
+          {page.lastPage > 1 && <span>Page {page.currentPage} of {page.lastPage}</span>}
+          <a href={href(paths.sectionFeed(section))}>{section.name} RSS feed</a>
+        </p>
+      </div>
+    </header>
+
+    {page.data.length === 0 && <p class="section-page__empty">No stories in {section.name} yet.</p>}
+
+    {
+      first && lead && (
+        <div class="section-lead">
+          <StoryCard article={lead} authors={by.get(lead.id)} variant="lead" level={2} showTab={false} priority />
+        </div>
+      )
+    }
+
+    {
+      list.length > 0 && (
+        <ul class="section-list">
+          {list.map((article, index) => (
+            <li>
+              <StoryCard
+                article={article}
+                authors={by.get(article.id)}
+                variant="row"
+                level={2}
+                showTab={false}
+                priority={!first && index === 0}
+              />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <Pagination page={page} />
+  </div>
+</Base>
+
+<style>
+  .section-page {
+    padding-block-start: var(--space-sm);
+  }
+
+  .section-head {
+    display: grid;
+    gap: var(--space-sm);
+    padding-block-end: var(--space-md);
+    border-block-end: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .section-head__title {
+    display: flex;
+    align-items: center;
+    gap: 0.18em;
+    margin-block-start: var(--space-md);
+    font-size: var(--text-title-xl);
+    line-height: 0.9;
+    text-transform: uppercase;
+    hyphens: auto;
+  }
+
+  .section-head__title .swatch {
+    width: 0.32em;
+    height: 0.32em;
+    align-self: start;
+    margin-block-start: 0.12em;
+  }
+
+  .section-head__foot {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .section-head__dek {
+    max-width: 36rem;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .section-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+  }
+
+  .section-head__meta a {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .section-lead {
+    padding-block: var(--space-lg);
+    border-block-end: var(--rule-hair) solid var(--color-ink);
+  }
+
+  .section-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .section-page__empty {
+    padding-block: var(--space-xl);
+  }
+
+  @media (min-width: 48rem) {
+    .section-head__foot {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    /* The lead story on page one: picture left, words right. */
+    .section-lead :global(.card--lead) {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--gap);
+      align-items: end;
+    }
+  }
+</style>

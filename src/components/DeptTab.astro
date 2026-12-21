@@ -1,0 +1,63 @@
+---
+/**
+ * Department tab: the section name in a small block of its section colour,
+ * like the department slugs at the top of a magazine page.
+ */
+import { href, paths } from '../lib/urls';
+import type { Section } from '../site.config';
+
+interface Props {
+  section: Section;
+  /** Link to the section page (default) or render as plain text. */
+  link?: boolean;
+  size?: 'sm' | 'lg';
+}
+
+const { section, link = true, size = 'sm' } = Astro.props;
+---
+
+{
+  link ? (
+    <a class:list={['tab', `tab--${size}`]} data-tab={section.tab ?? 0} href={href(paths.section(section))}>
+      {section.name}
+    </a>
+  ) : (
+    <span class:list={['tab', `tab--${size}`]} data-tab={section.tab ?? 0}>
+      {section.name}
+    </span>
+  )
+}
+
+<style>
+  .tab {
+    position: relative;
+    z-index: var(--z-raised);
+    display: inline-block;
+    /* A name wider than its column is cut short. */
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    padding: 0.4em 0.6em 0.32em;
+    background: var(--tab-bg);
+    color: var(--tab-fg);
+    font-family: var(--font-ui);
+    font-stretch: var(--stretch-label);
+    font-weight: var(--weight-ui-strong);
+    font-size: var(--text-2xs);
+    line-height: 1;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tab--lg {
+    font-size: var(--text-sm);
+  }
+
+  a.tab:hover {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+  }
+</style>

@@ -1,0 +1,321 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import AuthorCard from '../../components/AuthorCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Byline from '../../components/Byline.astro';
+import DeptTab from '../../components/DeptTab.astro';
+import PullQuote from '../../components/PullQuote.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import Base from '../../layouts/Base.astro';
+import { type Article, bylines, getArticleAuthors, getArticles, getSection } from '../../lib/content';
+import { readingMinutes } from '../../lib/text';
+import { href, paths } from '../../lib/urls';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  return articles.map((article) => ({
+    params: { section: article.data.section, slug: article.id },
+    props: { article },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+const authors = await getArticleAuthors(article);
+const section = getSection(data.section);
+const related = (await getArticles()).filter((item) => item.data.section === section.slug && item.id !== article.id).slice(0, 3);
+const relatedBy = await bylines(related);
+const minutes = readingMinutes(article.body);
+---
+
+<Base
+  title={data.title}
+  description={data.description ?? data.dek}
+  image={data.heroImage}
+  imageAlt={data.heroAlt}
+  noindex={data.noindex}
+  type="article"
+  current={section.slug}
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: section.name, path: paths.section(section) },
+    { name: data.title, path: paths.article(article) },
+  ]}
+  article={{
+    headline: data.heading ?? data.title,
+    published: data.pubDate,
+    modified: data.updatedDate,
+    section: section.name,
+    authors: authors.map((author) => ({ id: author.id, name: author.data.name })),
+  }}
+  feeds={[{ title: `${site.title}: ${section.name}`, path: paths.sectionFeed(section) }]}
+>
+  <article class="story">
+    <header class="container story__head">
+      <div class="story__folio">
+        <Breadcrumbs
+          crumbs={[
+            { name: site.title, path: paths.home() },
+            { name: section.name, path: paths.section(section) },
+          ]}
+        />
+        {site.issue && <p class="label story__issue">{site.issue.label}</p>}
+      </div>
+      <div class="story__tab"><DeptTab section={section} size="lg" /></div>
+      <h1 class="story__title">{data.heading ?? data.title}</h1>
+      <p class="story__dek">{data.dek}</p>
+      <div class="story__byline">
+        <Byline authors={authors} published={data.pubDate} updated={data.updatedDate} minutes={minutes} />
+      </div>
+    </header>
+
+    <figure class="container story__hero">
+      <div class="story__hero-media">
+        <Image
+          src={data.heroImage}
+          alt={data.heroAlt}
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 82rem) 1232px, 94vw"
+          priority
+        />
+      </div>
+      {
+        (data.heroCaption || data.heroCredit) && (
+          <figcaption>
+            {data.heroCaption && <span>{data.heroCaption}</span>}
+            {data.heroCredit && <span class="story__credit label">{data.heroCredit}</span>}
+          </figcaption>
+        )
+      }
+    </figure>
+
+    <div class="container story__body">
+      <div class="prose prose--article">
+        <Content components={{ PullQuote }} />
+      </div>
+
+      <section class="story__authors" aria-labelledby="authors-title">
+        <h2 class="label story__authors-title" id="authors-title">
+          {authors.length > 1 ? 'About the authors' : 'About the author'}
+        </h2>
+        <ul>
+          {
+            authors.map((author) => (
+              <li>
+                <AuthorCard author={author} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="container related" aria-labelledby="related-title">
+        <header class="band-head" data-tab={section.tab ?? 0}>
+          <h2 class="band-title" id="related-title">
+            <span class="swatch" aria-hidden="true" />
+            More in {section.name}
+          </h2>
+          <a class="more" href={href(paths.section(section))}>
+            All {section.name}
+          </a>
+        </header>
+        <ul class="related__list">
+          {related.map((item) => (
+            <li>
+              <StoryCard article={item} authors={relatedBy.get(item.id)} showTab={false} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .story__head {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+    padding-block-start: var(--space-sm);
+  }
+
+  .story__folio {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-md);
+    width: 100%;
+    padding-block-end: var(--space-2xs);
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .story__issue {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .story__tab {
+    max-width: 100%;
+    margin-block-start: var(--space-sm);
+  }
+
+  .story__title {
+    max-width: 18em;
+    font-size: var(--text-display);
+  }
+
+  .story__dek {
+    max-width: 38rem;
+    font-size: clamp(var(--text-md), 1rem + 0.8vw, var(--text-lg));
+    line-height: 1.4;
+  }
+
+  .story__byline {
+    width: 100%;
+    max-width: 44rem;
+  }
+
+  .story__hero {
+    margin-block-start: var(--space-lg);
+  }
+
+  .story__hero-media {
+    background: var(--color-paper-3);
+  }
+
+  .story__hero-media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3xs) var(--space-sm);
+    max-width: 44rem;
+    margin-block-start: var(--space-xs);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    color: var(--color-muted);
+  }
+
+  .story__credit {
+    color: var(--color-ink);
+  }
+
+  .story__body {
+    margin-block-start: var(--space-xl);
+  }
+
+  .story__body .prose {
+    max-width: var(--measure);
+  }
+
+  .story__authors {
+    max-width: var(--measure);
+    margin-block-start: var(--space-xl);
+    padding-block-start: var(--space-sm);
+    border-block-start: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .story__authors ul {
+    display: grid;
+    gap: var(--space-md);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Wide screens: a 12-column page. Text sits left of centre, pull quotes
+     hang into the left margin and tables widen to the right. */
+  @media (min-width: 64rem) {
+    .story__head,
+    .story__body {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+    }
+
+    .story__head > * {
+      grid-column: 1 / -1;
+    }
+
+    .story__body {
+      display: grid;
+    }
+
+    .story__body .prose {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gap);
+      max-width: none;
+    }
+
+    .story__body .prose > :global(*) {
+      grid-column: 3 / 9;
+    }
+
+    .story__body .prose > :global(.pullquote) {
+      grid-column: 1 / 9;
+    }
+
+    .story__body .prose > :global(.table-scroll) {
+      grid-column: 3 / 11;
+    }
+
+    .story__authors {
+      grid-column: 3 / 9;
+      max-width: none;
+    }
+  }
+
+  .related {
+    margin-block-start: var(--space-3xl);
+  }
+
+  .related .band-head {
+    flex-wrap: wrap;
+  }
+
+  .related__list {
+    display: grid;
+    gap: var(--space-lg) var(--gap);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related__list > li {
+    position: relative;
+    min-width: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .related__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .related__list > li + li::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-hair) solid var(--color-rule);
+    }
+  }
+</style>

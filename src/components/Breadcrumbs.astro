@@ -1,0 +1,50 @@
+---
+/** Visible trail of parent pages. The page itself is carried in the BreadcrumbList schema. */
+import type { Crumb } from '../lib/schema';
+import { href } from '../lib/urls';
+
+interface Props {
+  crumbs: Crumb[];
+}
+
+const { crumbs } = Astro.props;
+---
+
+<nav class="crumbs label" aria-label="Breadcrumb">
+  <ol>
+    {
+      crumbs.map((crumb) => (
+        <li>
+          <a href={href(crumb.path)}>{crumb.name}</a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '/';
+    padding-inline: var(--space-2xs);
+    color: var(--color-muted);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+  }
+</style>

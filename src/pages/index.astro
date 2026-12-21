@@ -1,0 +1,441 @@
+---
+import { Image } from 'astro:assets';
+import AuthorCard from '../components/AuthorCard.astro';
+import DeptTab from '../components/DeptTab.astro';
+import Newsletter from '../components/Newsletter.astro';
+import StoryCard from '../components/StoryCard.astro';
+import Base from '../layouts/Base.astro';
+import { bylines, getAuthors, getFrontPage, getSection } from '../lib/content';
+import { formatDate, isoDay, joinNames } from '../lib/text';
+import { href, paths } from '../lib/urls';
+import { site } from '../site.config';
+
+const { cover, issue, latest, rails } = await getFrontPage();
+const authors = await getAuthors();
+const by = await bylines([...new Set([cover, ...issue, ...latest, ...rails.flatMap((rail) => rail.articles)].filter(Boolean))]);
+const names = (id: string) => joinNames((by.get(id) ?? []).map((author) => author.data.name));
+---
+
+<Base title={`${site.title}: ${site.tagline}`} description={site.description} home>
+  {
+    cover ? (
+      <div class="container front">
+        {/* ── Cover story and contents ─────────────────────────── */}
+        <section class="cover-band" aria-label="Cover story">
+          <article class="cover">
+            <div class="cover__media">
+              <Image
+                src={cover.data.heroImage}
+                alt={cover.data.heroAlt}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(min-width: 82rem) 860px, (min-width: 64rem) 66vw, 100vw"
+                priority
+              />
+            </div>
+            <div class="cover__text">
+              <DeptTab section={getSection(cover.data.section)} size="lg" />
+              <h2 class="cover__title">
+                <a class="cover__link" href={href(paths.article(cover))}>
+                  {cover.data.title}
+                </a>
+              </h2>
+              <p class="cover__dek">{cover.data.dek}</p>
+              <p class="meta">
+                By {names(cover.id)} · <time datetime={isoDay(cover.data.pubDate)}>{formatDate(cover.data.pubDate)}</time>
+              </p>
+            </div>
+          </article>
+
+          <aside class="contents" aria-labelledby="contents-title">
+            <h2 class="contents__title" id="contents-title">
+              In this issue
+            </h2>
+            {site.issue && <p class="label contents__issue">{site.issue.label}</p>}
+            <ol class="contents__list">
+              {issue.map((article) => (
+                <li>
+                  <StoryCard article={article} authors={by.get(article.id)} variant="compact" showDek />
+                </li>
+              ))}
+            </ol>
+          </aside>
+        </section>
+
+        {/* ── Latest: a wire list set in newspaper columns ──────── */}
+        {latest.length > 0 && (
+          <section class="band latest" aria-labelledby="latest-title">
+            <header class="band-head">
+              <h2 class="band-title" id="latest-title">
+                Latest
+              </h2>
+              <a class="more" href={href(paths.feed())}>
+                RSS feed
+              </a>
+            </header>
+            <ul class="latest__list">
+              {latest.map((article) => (
+                <li>
+                  <StoryCard article={article} authors={by.get(article.id)} variant="compact" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* ── One rail per section ─────────────────────────────── */}
+        {rails.map(({ section, articles }, index) => {
+          const [lead, ...others] = articles;
+          return (
+            <section
+              class:list={['band', 'rail', index % 2 ? 'rail--stack' : 'rail--row', `rail--n${articles.length}`]}
+              aria-labelledby={`rail-${section.slug}`}
+            >
+              <header class="band-head" data-tab={section.tab ?? 0}>
+                <h2 class="band-title" id={`rail-${section.slug}`}>
+                  <span class="swatch" aria-hidden="true" />
+                  {section.name}
+                </h2>
+                <a class="more" href={href(paths.section(section))}>
+                  More in {section.name}
+                </a>
+              </header>
+              <div class="rail__grid">
+                {lead && (
+                  <div class="rail__lead">
+                    <StoryCard article={lead} authors={by.get(lead.id)} variant="lead" showTab={false} />
+                  </div>
+                )}
+                {others.map((article) => (
+                  <div class="rail__item">
+                    <StoryCard
+                      article={article}
+                      authors={by.get(article.id)}
+                      variant={index % 2 ? 'row' : 'standard'}
+                      showTab={false}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+
+        {/* ── By people ─────────────────────────────────────────── */}
+        {authors.length > 0 && (
+          <section class="band people" aria-labelledby="people-title">
+            <header class="band-head">
+              <h2 class="band-title" id="people-title">
+                Contributors
+              </h2>
+              <a class="more" href={href(paths.authors())}>
+                All contributors
+              </a>
+            </header>
+            <ul class="people__list">
+              {authors.map((author) => (
+                <li>
+                  <AuthorCard author={author} bio={false} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {site.newsletter.enabled && (
+          <div class="band band--letter">
+            <Newsletter />
+          </div>
+        )}
+      </div>
+    ) : (
+      <div class="container front">
+        <p class="empty">No stories yet. Add Markdown or MDX files to src/content/articles/.</p>
+      </div>
+    )
+  }
+</Base>
+
+<style>
+  .front {
+    padding-block-start: var(--space-lg);
+  }
+
+  .band {
+    margin-block-start: var(--space-2xl);
+  }
+
+  .band-head {
+    flex-wrap: wrap;
+  }
+
+  /* ── Cover band ─────────────────────────────────────────────────────── */
+  .cover-band {
+    display: grid;
+    gap: var(--space-xl) var(--gap);
+  }
+
+  .cover {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-md);
+    min-width: 0;
+  }
+
+  .cover__media {
+    background: var(--color-paper-3);
+  }
+
+  .cover__media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .cover__text {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-sm);
+  }
+
+  .cover__title {
+    font-size: var(--text-display);
+    max-width: 16em;
+  }
+
+  .cover__link {
+    text-decoration: none;
+  }
+
+  /* The headline link covers the whole story: one link, one tab stop. */
+  .cover__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .cover:hover .cover__link {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.08em;
+  }
+
+  @supports selector(:has(*)) {
+    .cover__link:focus-visible {
+      outline: none;
+    }
+
+    .cover:has(.cover__link:focus-visible) {
+      outline: var(--rule-mid) solid var(--color-focus);
+      outline-offset: 6px;
+    }
+  }
+
+  .cover__dek {
+    max-width: 36rem;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+
+  .contents {
+    min-width: 0;
+    padding-block-start: var(--space-sm);
+    border-block-start: var(--rule-heavy) solid var(--color-ink);
+  }
+
+  .contents__title {
+    font-size: var(--text-display-s);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  .contents__issue {
+    margin-block-start: var(--space-2xs);
+    color: var(--color-muted);
+  }
+
+  .contents__list {
+    margin: var(--space-sm) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contents__list > li {
+    padding-block: var(--space-md);
+    border-block-start: var(--rule-hair) solid var(--color-ink);
+  }
+
+  .contents__list > li:last-child {
+    padding-block-end: 0;
+  }
+
+  .contents__list :global(.card__dek) {
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 64rem) {
+    .cover-band {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .cover {
+      grid-column: 1 / 9;
+    }
+
+    .contents {
+      position: relative;
+      grid-column: 9 / -1;
+      border-block-start: 0;
+      padding-block-start: 0;
+    }
+
+    /* Column rule, centred in the gutter. */
+    .contents::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-hair) solid var(--color-ink);
+    }
+  }
+
+  /* ── Latest: newspaper columns with drawn column rules ──────────────── */
+  .latest__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 1;
+    column-gap: calc(var(--gap) * 2);
+    column-rule: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .latest__list > li {
+    break-inside: avoid;
+    padding-block: var(--space-sm);
+    border-block-end: var(--rule-hair) solid var(--color-rule);
+  }
+
+  @media (min-width: 40rem) {
+    .latest__list {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .latest__list {
+      columns: 3;
+    }
+  }
+
+  /* ── Section rails ──────────────────────────────────────────────────── */
+  .rail__grid {
+    display: grid;
+    gap: var(--space-lg) var(--gap);
+    margin-block-start: var(--space-md);
+  }
+
+  .rail__grid > * {
+    min-width: 0;
+  }
+
+  .rail__item {
+    padding-block-start: var(--space-md);
+    border-block-start: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .rail--stack .rail__item {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .rail__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    /* Row rails: lead story, then two columns, divided by rules. */
+    .rail--row .rail__lead {
+      grid-column: 1 / 7;
+    }
+
+    .rail--row .rail__item {
+      grid-column: span 3;
+      position: relative;
+      padding-block-start: 0;
+      border-block-start: 0;
+    }
+
+    .rail--row.rail--n2 .rail__item {
+      grid-column: span 6;
+    }
+
+    .rail--row .rail__item::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-hair) solid var(--color-rule);
+    }
+
+    /* Stack rails: lead story beside a column of smaller ones. */
+    .rail--stack .rail__lead {
+      grid-column: 1 / 8;
+      grid-row: span 3;
+    }
+
+    .rail--stack .rail__item {
+      grid-column: 8 / -1;
+      position: relative;
+      --row-thumb: minmax(0, 40%);
+      --row-title: var(--text-lg);
+      --row-dek: none;
+    }
+
+    .rail--stack .rail__item::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(var(--gap) / -2);
+      border-inline-start: var(--rule-hair) solid var(--color-rule);
+    }
+
+    .rail--stack .rail__item :global(.card--row) {
+      padding-block-start: 0;
+    }
+
+    .rail--n1 .rail__lead {
+      grid-column: 1 / 9;
+    }
+  }
+
+  /* ── Contributors ───────────────────────────────────────────────────── */
+  .people__list {
+    display: grid;
+    gap: var(--space-md) var(--gap);
+    margin: var(--space-md) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 40rem) {
+    .people__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .people__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .band--letter {
+    margin-block-start: var(--space-3xl);
+  }
+
+  .empty {
+    padding-block: var(--space-2xl);
+  }
+</style>

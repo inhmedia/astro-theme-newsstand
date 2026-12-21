@@ -1,0 +1,85 @@
+---
+/** A contributor: monogram, name, role, one-line bio. */
+import { Image } from 'astro:assets';
+import type { Author } from '../lib/content';
+import { href, paths } from '../lib/urls';
+
+interface Props {
+  author: Author;
+  level?: 2 | 3;
+  /** Show the one-line bio. */
+  bio?: boolean;
+}
+
+const { author, level = 3, bio = true } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<article class="author">
+  <Image class="author__face" src={author.data.avatar} alt="" width={96} height={96} densities={[1, 2]} />
+  <div class="author__text">
+    <Heading class="author__name">
+      <a href={href(paths.author(author))}>{author.data.name}</a>
+    </Heading>
+    <p class="author__role label">{author.data.role}</p>
+    {bio && <p class="author__bio">{author.data.bio}</p>}
+  </div>
+</article>
+
+<style>
+  .author {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-sm);
+  }
+
+  .author__face {
+    width: 72px;
+    height: 72px;
+  }
+
+  .author__name {
+    font-size: var(--text-lg);
+    line-height: 1;
+  }
+
+  .author__name a {
+    text-decoration: none;
+  }
+
+  .author__name a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .author:hover .author__name a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: var(--rule-mid);
+  }
+
+  @supports selector(:has(*)) {
+    .author__name a:focus-visible {
+      outline: none;
+    }
+
+    .author:has(a:focus-visible) {
+      outline: var(--rule-mid) solid var(--color-focus);
+      outline-offset: 6px;
+    }
+  }
+
+  .author__role {
+    margin-block-start: var(--space-2xs);
+    color: var(--color-muted);
+  }
+
+  .author__bio {
+    margin-block-start: var(--space-2xs);
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+</style>
